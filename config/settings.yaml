@@ -1,0 +1,59 @@
+# Agent 服务配置
+
+server:
+  host: "0.0.0.0"
+  port: 9000
+  workers: 4
+  cors_origins: ["*"]
+
+llm:
+  api_base: "http://localhost:8000/v1"
+  model_name: "./models/qwen/Qwen3-14B-AWQ"
+  default_temperature: 0.7
+  default_max_tokens: 2048
+  timeout: 120
+
+context:
+  max_history_turns: 20          # 最大对话轮次
+  max_context_tokens: 8192       # 最大上下文 token 估算
+  system_prompt: |
+    你是一个智能助手，能够使用工具来帮助用户解决问题。
+    当你需要获取信息或执行操作时，请使用提供的工具。
+    如果工具调用结果不足以回答问题，请继续调用其他工具或根据已有信息回答。
+    请用中文回答用户问题。
+
+agent:
+  max_iterations: 10             # ReAct 最大迭代次数
+  thinking_enabled: true         # 是否启用思考模式（Qwen3 支持 /think）
+
+mcp:
+  enabled: true
+  servers: []
+  # - name: "filesystem"
+  #   transport: "stdio"
+  #   command: "npx"
+  #   args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+  # - name: "web-search"
+  #   transport: "sse"
+  #   url: "http://localhost:3001/sse"
+
+skills:
+  enabled: true
+  auto_load: true                # 自动加载 skills/ 目录下所有技能
+
+memory:
+  enabled: true
+  embedding_model: "../paraphrase-MiniLM-L6-v2"   # 本地嵌入模型路径
+  chroma_persist_dir: "./data/chroma"              # ChromaDB 持久化目录
+  episodic_persist_dir: "./data/episodic"          # 情景记忆持久化目录
+  retrieval_weights:
+    relevance: 0.5               # 语义相似度权重
+    recency: 0.2                 # 时间衰减权重
+    importance: 0.2              # 重要性权重
+    frequency: 0.1               # 访问频率权重
+  context_allocation:
+    system_prompt: 0.05          # 系统提示词 Token 分配
+    memory_context: 0.25         # 记忆上下文 Token 分配
+    chat_history: 0.35           # 对话历史 Token 分配
+    tool_results: 0.15           # 工具结果 Token 分配
+    response_buffer: 0.20        # 回复缓冲 Token 分配
