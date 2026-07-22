@@ -1,0 +1,8 @@
+/target/
+/.data/
+.env
+clients/app/node_modules/
+clients/app/dist/
+*.log
+.DS_Store
+
